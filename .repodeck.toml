@@ -31,7 +31,7 @@ paths = [
   "apps/server/src/peer/PeerMcpClient.ts",
   "apps/server/src/peer/PeerLinks.ts",
 ]
-pin = "e642c1fa8fc2a4ee34376427185afc6b5859538d"
+pin_regex = { file = "schema/native.json", pattern = 't3code/blob/([0-9a-f]{40})/' }
 url = "https://github.com/pingdotgg/t3code/tree/main/packages/contracts/src"
 code = ["schema/native.json", "native.blood", "rpc.blood", "auth.blood", "client.blood"]
 playbook = "AGENTS.md#moving-to-a-newer-t3-code"
