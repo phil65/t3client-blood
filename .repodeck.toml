@@ -41,8 +41,8 @@ name = "pyt3client"
 type = "github-commits"
 repo = "phil65/pyt3client"
 branch = "main"
-paths = ["src/pyt3client", "schemas", "scripts/generate_models.py"]
-pin = "c704a0e828d8b3744f1671dcb38dc165e4e27d3d"
+paths = ["crates/t3client/src", "crates/t3client-cli/src", "schemas"]
+pin = "b40df4a2aebba10ada1118b2e3de9e846c17e153"
 code = ["client.blood", "native.blood", "auth.blood", "credentials.blood", "cli/", "tools/generate.py"]
 notes = "What this is a port of. The file with the sign-ins is shared, so its format has to stay the same."
 
