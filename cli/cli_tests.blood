@@ -563,7 +563,8 @@ test "managing projects" {
         assert t3b(["project", "delete", "p1", "--force"]).out == "Deleted p1 (p1).\n" && last("t3_project_delete") == "{\"projectId\":\"p1\",\"force\":true}"
         assert t3b(["project", "clone", "/srv/cloned", "--url", "https://git.test/a/b.git"]).out == "/srv/cloned\thttps://git.test/a/b.git\n"
         assert t3b(["project", "clone", "/srv/cloned"]).code == 1
-        assert t3b(["project", "worktrees"]).out == "* main\t/srv/app\n"
+        assert t3b(["project", "worktrees", "--thread", "t1"]).out == "* main\t/srv/app\n" && last("t3_worktree_list") == "{\"threadId\":\"t1\"}"
+        assert t3b(["project", "worktrees"]).code == 2
     }
 }
 
@@ -655,26 +656,32 @@ test "workflows" {
 
 // --- Forges -------------------------------------------------------------------------------------
 
-test "pull requests, checks and issues" {
+test "a pull request is watched for a thread" {
     provide { Desk } {
         log_in()?
-        let pr = "\"host\":\"github.com\",\"repository\":\"o/r\",\"number\":7,\"url\":\"https://github.com/o/r/pull/7\""
-        t3.testing.answer("pull_request_list", t3.testing.ok("{\"pullRequests\":[{$pr,\"title\":\"Fix bug\",\"state\":\"open\",\"isDraft\":true,\"author\":\"alice\",\"headBranch\":\"fix\",\"baseBranch\":\"main\",\"reviewDecision\":\"approved\",\"checksState\":\"passing\",\"updatedAt\":\"$NOW\"}],\"truncated\":false,\"nextCursor\":null}"))
-        t3.testing.answer("pull_request_read", t3.testing.ok("{$pr,\"title\":\"Fix bug\",\"state\":\"open\",\"isDraft\":false,\"visibility\":\"public\",\"author\":\"alice\",\"headBranch\":\"fix\",\"baseBranch\":\"main\",\"headSha\":\"abc123\",\"mergeability\":\"mergeable\",\"behindBy\":0,\"autoMergeEnabled\":false,\"checks\":{\"total\":1,\"passed\":1,\"failed\":[],\"pending\":0,\"skipped\":0,\"failingNames\":[],\"pendingNames\":[]},\"unresolvedThreads\":0}"))
-        t3.testing.answer("pull_request_update", t3.testing.ok("{$pr}"))
-        t3.testing.answer("ci_logs", t3.testing.ok("{$pr,\"checks\":[{\"name\":\"pytest\",\"url\":null,\"log\":\"FAILED test_x\",\"truncated\":false,\"detail\":null}]}"))
-        t3.testing.answer("list_issues", t3.testing.ok("{\"issues\":[{\"projectId\":\"p1\",\"tracker\":\"github\",\"host\":\"github.com\",\"scope\":\"o/r\",\"key\":\"42\",\"url\":\"https://github.com/o/r/issues/42\",\"displayKey\":\"#42\",\"title\":\"Crash on start\",\"state\":{\"name\":\"open\",\"category\":\"open\"},\"author\":\"bob\",\"assignees\":[],\"labels\":[],\"updatedAt\":\"$NOW\",\"commentCount\":0}],\"nextCursors\":{},\"errors\":[]}"))
-        t3.testing.answer("comment_on_issue", t3.testing.ok("{\"projectId\":\"p1\",\"tracker\":\"github\",\"host\":\"github.com\",\"scope\":\"o/r\",\"key\":\"42\",\"url\":\"u\"}"))
-        assert t3b(["pr", "list"]).out == "#7\t[open (draft)]\tFix bug\thttps://github.com/o/r/pull/7\n"
-        assert t3b(["pr", "show", "7", "--include", "checks"]).out == "#7 Fix bug  [open]\nfix -> main  sha=abc123\nhttps://github.com/o/r/pull/7\n"
-        assert last("pull_request_read") == "{\"number\":7,\"include\":[\"checks\"]}"
-        assert t3b(["pr", "show", "--include", "bogus"]).err.contains("expected one of body, checks")
-        assert t3b(["pr", "update", "7", "--draft", "--add-label", "a", "--add-label", "b"]).out == "Updated #7\thttps://github.com/o/r/pull/7\n"
-        assert last("pull_request_update") == "{\"number\":7,\"ready\":false,\"addLabels\":[\"a\",\"b\"]}"
-        assert t3b(["ci", "logs", "--number", "7"]).out == "=== pytest ===\nFAILED test_x\n"
-        assert t3b(["issue", "list"]).out == "#42\t[open]\tCrash on start\thttps://github.com/o/r/issues/42\n"
-        assert t3b(["issue", "comment", "https://github.com/o/r/issues/42", "Seen"]).out == "Commented on 42\tu\n" && last("comment_on_issue") == "{\"url\":\"https://github.com/o/r/issues/42\",\"body\":\"Seen\"}"
-        assert t3b(["issue", "comment", "#42", "Seen"]).code == 0 && last("comment_on_issue") == "{\"key\":\"#42\",\"body\":\"Seen\"}"
+        let url = "https://github.com/o/r/pull/7"
+        let pr = "\"host\":\"github.com\",\"repository\":\"o/r\",\"number\":7,\"url\":\"$url\""
+        t3.testing.answer("watch_pull_request", t3.testing.ok("{$pr,\"watching\":true,\"wasWatching\":false}"))
+        t3.testing.answer("unwatch_pull_request", t3.testing.ok("{$pr,\"watching\":false,\"wasWatching\":true}"))
+        assert t3b(["pr", "watch", "--url", url.clone()]).code == 2 && t3.testing.calls_of("watch_pull_request").len() == 0
+        assert t3b(["pr", "watch", "--url", url.clone(), "--until", "bogus", "--thread", "t1"]).err.contains("expected one of checks, merged")
+        assert t3b(["pr", "watch", "--url", url.clone(), "--thread", "t1"]).out == "Watching #7 (None)\t$url\n"
+        assert last("watch_pull_request") == "{\"threadId\":\"t1\",\"url\":\"$url\"}"
+        assert t3b(["pr", "unwatch", "--url", url.clone(), "--thread", "t1"]).out == "Unwatched #7\t$url\n"
+        assert last("unwatch_pull_request") == "{\"threadId\":\"t1\",\"url\":\"$url\"}"
+    }
+}
+
+test "a theme is inspected" {
+    provide { Desk } {
+        log_in()?
+        let read = "{\"current\":\"default\",\"sidebarRowLayout\":{},\"builtIn\":[\"default\"],\"published\":[],\"themesDir\":\"/themes\",\"guide\":\"\""
+        t3.testing.answer_once("t3_theme_read", t3.testing.ok("$read,\"theme\":{\"version\":1,\"name\":\"Mine\",\"appearance\":\"dark\",\"accent\":\"#ff00aa\"}}"))
+        let j = json(t3b(["env", "theme", "--inspect", "mine"]).out)
+        assert at(j, "name") == "Mine" && at(j, "accent") == "#ff00aa"
+        t3.testing.answer("t3_theme_read", t3.testing.ok("$read}"))
+        let gone = t3b(["env", "theme", "--inspect", "gone"])
+        assert gone.code == 1 && gone.err == "error: the server has no theme 'gone'\n"
     }
 }
 

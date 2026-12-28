@@ -70,12 +70,8 @@ pub enum Verb {
     Schedule(ScheduleVerb),
     /// Shows, starts, signals, resumes, cancels and stops durable workflow runs.
     Workflow(WorkflowVerb),
-    /// Lists, reads, creates, updates, reviews, merges and watches pull requests.
+    /// Has a thread told about the checks and the merge of a pull request.
     Pr(PrVerb),
-    /// Reads the logs of a pull request's failing checks, or runs them again.
-    Ci(CiVerb),
-    /// Lists, reads, creates, comments on and updates issues of the tracker.
-    Issue(IssueVerb),
     /// Lists the MCP tools the server offers this sign-in, or shows the schema of one.
     Tools(Tools),
     /// Calls any MCP tool and prints its result.
@@ -154,8 +150,6 @@ pub fn Verb.over_mcp(v: Verb, mut c: t3.Client) -> u8 needs { http.Client, std.s
         .Schedule(a) => a.obey(mut c)?
         .Workflow(a) => a.obey(mut c)?
         .Pr(a) => a.obey(mut c)?
-        .Ci(a) => a.obey(mut c)?
-        .Issue(a) => a.obey(mut c)?
         .Tools(a) => tools(mut c, a)?
         .Call(a) => call(mut c, a)?
         _ => fail stop("not a command over MCP")

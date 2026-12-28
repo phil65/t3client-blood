@@ -84,7 +84,7 @@ priv struct ProjectClone {
 
 @derive(cli.Command)
 priv struct Worktrees {
-    @cli.Command(value_name: "ID", help: "Thread whose repository to list") thread: Option<str>,
+    @cli.Command(value_name: "ID", help: "Thread whose repository to list") thread: str,
     @cli.Command(value_name: "TEXT", help: "Only refs that contain this") query: Option<str>,
     @cli.Command(help: "Which refs") kind: Option<Pick<t3.WorktreeListInputRefKind>>,
     @cli.Command(help: "How many at most (1-200)") limit: Option<i64>,
@@ -113,7 +113,7 @@ priv struct Prefs {
 priv struct Theme {
     @cli.Command(value_name: "ID", help: "Switch to this theme") set: Option<str>,
     @cli.Command(help: "Switch the appearance") appearance: Option<Pick<t3.ThemeSetInputAppearance>>,
-    @cli.Command(value_name: "ID", help: "Read the whole definition of a theme (with --json)") inspect: Option<str>,
+    @cli.Command(value_name: "ID", help: "Print the whole definition of a theme, as JSON") inspect: Option<str>,
     @cli.Command(help: "Print JSON instead of text") json: bool,
 }
 
@@ -202,7 +202,7 @@ pub fn ProjectVerb.obey(v: ProjectVerb, mut c: t3.Client) -> u8 needs { http.Cli
         }
         .Worktrees(a) => {
             within("--limit", a.limit, 1, 200)?
-            let r = c.call(t3.worktree_list(t3.WorktreeListInput { thread_id: a.thread.clone(), query: a.query.clone(), ref_kind: picked(a.kind), limit: a.limit }))?
+            let r = c.call(t3.worktree_list(t3.WorktreeListInput { thread_id: .Some(a.thread.clone()), query: a.query.clone(), ref_kind: picked(a.kind), limit: a.limit }))?
             if a.json { say_json(r)?; return OK }
             for w in r.refs { say("${if w.current { "*" } else { " " }} ${w.name}${if w.worktree_path is .Some(p) { "\t$p" } else { "" }}")? }
         }
@@ -240,6 +240,10 @@ pub fn EnvVerb.obey(v: EnvVerb, mut c: t3.Client) -> u8 needs { http.Client, std
             }
             let t = c.call(t3.theme_read(t3.ThemeReadInput { theme_id: a.inspect.clone() }))?
             if a.json { say_json(t)?; return OK }
+            if a.inspect is .Some(id) {
+                say_json(t.theme ?? fail stop("the server has no theme '$id'"))?
+                return OK
+            }
             say("current:  ${t.current}")?
             say("built-in: ${std.text.join(t.built_in, ", ")}")?
             if t.published.len() > 0 { say("custom:   ${std.text.join([p.id.clone() for p in t.published], ", ")}")? }

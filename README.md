@@ -119,7 +119,7 @@ t3b call t3_environment_read                   # any of it
 ```
 
 There are also `wait`, `interrupt`, `projects`, `links`, `unlink`, `logout` and the groups `thread`, `project`, `env`,
-`mcp`, `schedule`, `workflow`, `pr`, `ci` and `issue`; `t3b --help` and `t3b <command> --help` list everything, and
+`mcp`, `schedule`, `workflow` and `pr`; `t3b --help` and `t3b <command> --help` list everything, and
 `t3b --completions bash` completes it.
 
 `start` takes a project's ID or any folder inside a project, on the server's machine. Every command takes `--json`.

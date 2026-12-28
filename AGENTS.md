@@ -72,6 +72,9 @@ Of Blood 0.0.24:
 Of T3 Code, beyond those that pyt3client knows:
 
 - The shell's stream may send its snapshot twice before `synchronized`.
+- The tools for pull requests and CI take no `threadId` and act for the calling thread, and those for issues need a
+  capability that a pairing never grants: outside clients can't use them, although `tools/list` has them. So `t3b` has no
+  commands for them. `watch_pull_request`, `unwatch_pull_request` and `t3_worktree_list` work with a `threadId`.
 - `t3_project_create` refuses a default model; set it afterwards with `t3_project_update`.
 - The addresses in its OAuth metadata are `http` behind a proxy that ends TLS without `X-Forwarded-Proto`. We refuse
   those for an https environment, since a code or token would go out in clear.
