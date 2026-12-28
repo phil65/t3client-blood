@@ -2,7 +2,7 @@
 
 A typed client for [T3 Code](https://github.com/pingdotgg/t3code) environments in
 [Blood](https://github.com/anomalyco/blood): it drives their threads, projects and agents from a program, or from a
-shell with `t3b`. A port of [pyt3client](https://github.com/phil65/pyt3client), with which it shares the saved sign-ins.
+shell with `t3b`. A port of [pyt3client](https://github.com/phil65/t3client-rs), with which it shares the saved sign-ins.
 
 - Signs in without a browser: a one-time pairing code gives a 30-day token.
 - All 69 tools of the environment's MCP endpoint (`/mcp`) have types and calls, generated from the JSON Schemas a real

@@ -39,7 +39,7 @@ playbook = "AGENTS.md#moving-to-a-newer-t3-code"
 [[watch]]
 name = "pyt3client"
 type = "github-commits"
-repo = "phil65/pyt3client"
+repo = "phil65/t3client-rs"
 branch = "main"
 paths = ["crates/t3client/src", "crates/t3client-cli/src", "schemas"]
 pin = "b40df4a2aebba10ada1118b2e3de9e846c17e153"

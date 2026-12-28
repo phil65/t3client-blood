@@ -1,7 +1,7 @@
 # t3client-blood
 
 A client for [T3 Code](https://github.com/pingdotgg/t3code) in Blood, ported from
-[pyt3client](https://github.com/phil65/pyt3client). `blood guide` prints the language guide. How T3 Code works (sign-in,
+[pyt3client](https://github.com/phil65/t3client-rs). `blood guide` prints the language guide. How T3 Code works (sign-in,
 transport, policies, traps of the server) is in pyt3client's `AGENTS.md`; read that before changing how this talks to it.
 
 | File | Holds |
@@ -104,4 +104,4 @@ Of T3 Code, beyond those that pyt3client knows:
 | T3 Code MCP tools (orchestrator MCP) | https://github.com/pingdotgg/t3code/blob/e642c1fa8fc2a4ee34376427185afc6b5859538d/packages/contracts/src/orchestratorMcp.ts | T3 Code `0.1.19-nightly.20261227.6859` (tag `v0.1.19-nightly.20261227.6859` = commit `e642c1fa8fc2a4ee34376427185afc6b5859538d`; `serverInfo` in `schema/mcp_tools.json`) | `schema.blood`, `tools.blood` (generated), `tools/generate.py` | https://github.com/pingdotgg/t3code/releases |
 | T3 Code native WebSocket RPC | https://github.com/pingdotgg/t3code/blob/e642c1fa8fc2a4ee34376427185afc6b5859538d/packages/contracts/src/environment.ts | `ORCHESTRATION_PROTOCOL_VERSION` 2 (`NATIVE_PROTOCOL` in `auth.blood`) | `native.blood`, `rpc.blood`, `schema/native.json` | upstream `packages/contracts/src/environment.ts`, `rpc.ts` (`threadHandoff.*`, `peerLinks.*`), `orchestrationV2.ts`, `peerLink.ts` |
 | Model Context Protocol (Streamable HTTP) | https://modelcontextprotocol.io/specification/2025-06-18 | 2025-06-18 (`PROTOCOL_VERSION` in `client.blood`, as in upstream's `apps/server/src/peer/PeerMcpClient.ts`) | `client.blood` | upstream `PeerMcpClient.ts` |
-| pyt3client | https://github.com/phil65/pyt3client | 1.0.0 (`b40df4a2aebba10ada1118b2e3de9e846c17e153`), ported from the Python code of v0.12.0 | all | commits on `crates/` |
+| pyt3client | https://github.com/phil65/t3client-rs | 1.0.0 (`b40df4a2aebba10ada1118b2e3de9e846c17e153`), ported from the Python code of v0.12.0 | all | commits on `crates/` |
