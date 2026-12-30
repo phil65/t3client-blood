@@ -117,7 +117,7 @@ pub fn run_scheduled_task_now(params: RunScheduledTaskNowInput) -> Call<RunSched
     Call<RunScheduledTaskNowOutput> { tool: "run_scheduled_task_now", arguments: std.json.encode(params), read_only: false }
 }
 
-/// `schedule_task`: Only if the user asks to schedule; to watch and report back, wait in this session.
+/// `schedule_task`: Schedule only if asked; to watch, wait here.
 pub fn schedule_task(params: ScheduleTaskInput) -> Call<ScheduleTaskOutput> {
     Call<ScheduleTaskOutput> { tool: "schedule_task", arguments: std.json.encode(params), read_only: false }
 }
@@ -132,7 +132,7 @@ pub fn attachment_discard(params: AttachmentDiscardInput) -> Call<std.json.Value
     Call<std.json.Value> { tool: "t3_attachment_discard", arguments: std.json.encode(params), read_only: false }
 }
 
-/// `t3_attachment_prepare_upload`: Get an upload URL.
+/// `t3_attachment_prepare_upload`: POST the file's exact bytes to 'uploadUrl' (else this server's 'relativeUrl'), then send or launch with 'attachmentId'.
 pub fn attachment_prepare_upload(params: AttachmentPrepareUploadInput) -> Call<AttachmentPrepareUploadOutput> {
     Call<AttachmentPrepareUploadOutput> { tool: "t3_attachment_prepare_upload", arguments: std.json.encode(params), read_only: false }
 }
@@ -282,7 +282,7 @@ pub fn thread_send(params: ThreadSendInput) -> Call<ThreadSendOutput> {
     Call<ThreadSendOutput> { tool: "t3_thread_send", arguments: std.json.encode(params), read_only: false }
 }
 
-/// `t3_thread_send_attachments`: Send attachments to a thread within your mode limits.
+/// `t3_thread_send_attachments`: Send attachments within your mode limits.
 pub fn thread_send_attachments(params: ThreadSendAttachmentsInput) -> Call<ThreadSendAttachmentsOutput> {
     Call<ThreadSendAttachmentsOutput> { tool: "t3_thread_send_attachments", arguments: std.json.encode(params), read_only: false }
 }
@@ -327,7 +327,7 @@ pub fn unlink_pull_request(params: UnlinkPullRequestInput) -> Call<UnlinkPullReq
     Call<UnlinkPullRequestOutput> { tool: "unlink_pull_request", arguments: std.json.encode(params), read_only: false }
 }
 
-/// `unlink_pull_requests`: Unlink a thread's PRs whose last known state is in 'states'.
+/// `unlink_pull_requests`: Bulk unlink PRs by last known state.
 pub fn unlink_pull_requests(params: UnlinkPullRequestsInput) -> Call<UnlinkPullRequestsOutput> {
     Call<UnlinkPullRequestsOutput> { tool: "unlink_pull_requests", arguments: std.json.encode(params), read_only: false }
 }
@@ -348,7 +348,7 @@ pub fn write_pull_request_guides(params: WritePullRequestGuidesInput) -> Call<Wr
 }
 
 /// The version of T3 Code whose tools these are.
-pub const TOOLS_VERSION: str = "0.1.19-nightly.20261227.6859"
+pub const TOOLS_VERSION: str = "0.1.19-nightly.20261230.7019"
 
 /// Every tool this version has a call for, by name.
 pub fn known_tools() -> Vec<KnownTool> { [

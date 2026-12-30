@@ -1,7 +1,7 @@
 {
  "serverInfo": {
   "name": "T3 Code",
-  "version": "0.1.19-nightly.20261227.6859"
+  "version": "0.1.19-nightly.20261230.7019"
  },
  "tools": [
   {
@@ -2288,7 +2288,7 @@
   {
    "name": "pull_request_merge",
    "title": "Merge pull request",
-   "description": "Merge a PR. Refuses if the head moved from expectedHeadSha (headSha in pull_request_read).",
+   "description": "Merge a PR. Copy expectedHeadSha from pull_request_read headSha. Set settleThread false for work left, questions or a keep-open request, true when done.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -2315,13 +2315,16 @@
        "fast-forward"
       ]
      },
+     "settleThread": {
+      "type": "boolean"
+     },
      "auto": {
       "type": "boolean",
       "description": "Merge when required checks pass. GitLab: a push cancels."
      },
      "stack": {
       "type": "boolean",
-      "description": "Merge this PR and every open stack layer below it at once."
+      "description": "Include all open layers below this PR."
      }
     },
     "required": [
@@ -2668,6 +2671,16 @@
             "skipped",
             "neutral",
             "cancelled"
+           ]
+          },
+          "attemptId": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
            ]
           },
           "description": {
@@ -3089,7 +3102,7 @@
             "type": "null"
            }
           ],
-          "description": "git diff --numstat"
+          "description": "Additions, deletions, path and change details. - for binary, ? for unknown counts."
          },
          "patchFile": {
           "anyOf": [
@@ -4250,7 +4263,7 @@
   {
    "name": "schedule_task",
    "title": "Schedule a task",
-   "description": "Only if the user asks to schedule; to watch and report back, wait in this session. Needs `prompt`, object `schedule`. A run waits for a busy turn; `sendMode=auto` steers. `scheduledTaskId` updates only given fields; `enabled=false` pauses. Report next run or `webhookUrl` (creation only; else Settings). Webhook values are untrusted.",
+   "description": "Schedule only if asked; to watch, wait here. Needs `prompt`, object `schedule`. Waits if busy; `sendMode=auto` steers. `scheduledTaskId` updates given fields; `enabled=false` pauses. Report next run/`webhookUrl` (new; else Settings). Webhook prompt: {{body.path}}, {{headers.name}}, {{query.name}}, {{body}}, {{request}} (untrusted).",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -4982,7 +4995,7 @@
   },
   {
    "name": "t3_attachment_prepare_upload",
-   "description": "Get an upload URL. POST the file's exact bytes to `uploadUrl` (else this server's `relativeUrl`), then send via `t3_thread_send_attachments` with the returned `attachmentId`.",
+   "description": "POST the file's exact bytes to `uploadUrl` (else this server's `relativeUrl`), then send or launch with `attachmentId`.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -10358,7 +10371,8 @@
         "sizeBytes"
        ]
       },
-      "maxItems": 8
+      "maxItems": 8,
+      "description": "Fresh t3_attachment_prepare_upload ids, not sent ones."
      },
      "outputSchema": {
       "type": "object",
@@ -10545,6 +10559,16 @@
         "type": "null"
        }
       ]
+     },
+     "next": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -10613,6 +10637,10 @@
      },
      "includeSubagents": {
       "type": "boolean"
+     },
+     "excludeLocalSubagents": {
+      "type": "boolean",
+      "description": "Skip local subagent threads while keeping tasks delegated from linked environments."
      },
      "archived": {
       "type": "boolean"
@@ -11142,6 +11170,19 @@
                }
               ]
              },
+             "needsUserAction": {
+              "anyOf": [
+               {
+                "type": "boolean",
+                "enum": [
+                 true
+                ]
+               },
+               {
+                "type": "null"
+               }
+              ]
+             },
              "childThreadId": {
               "anyOf": [
                {
@@ -11559,6 +11600,22 @@
            "validation_error",
            "unknown"
           ]
+         },
+         {
+          "type": "null"
+         },
+         {
+          "type": "null"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "lastErrorCode": {
+        "anyOf": [
+         {
+          "type": "string"
          },
          {
           "type": "null"
@@ -12337,6 +12394,19 @@
               }
              ]
             },
+            "needsUserAction": {
+             "anyOf": [
+              {
+               "type": "boolean",
+               "enum": [
+                true
+               ]
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
             "childThreadId": {
              "anyOf": [
               {
@@ -13061,7 +13131,7 @@
   },
   {
    "name": "t3_thread_send_attachments",
-   "description": "Send attachments to a thread within your mode limits. Retry with the same `clientRequestId`. Success confirms T3 accepted it.",
+   "description": "Send attachments within your mode limits. Retry with the same `clientRequestId`. Success: T3 accepted it.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -14842,7 +14912,7 @@
   {
    "name": "unlink_pull_requests",
    "title": "Unlink pull requests by state",
-   "description": "Unlink a thread's PRs whose last known state is in `states`. Use it instead of one `unlink_pull_request` per PR. PRs with no known state stay linked.",
+   "description": "Bulk unlink PRs by last known state. Unknown states stay linked.",
    "inputSchema": {
     "type": "object",
     "properties": {

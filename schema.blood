@@ -1695,9 +1695,10 @@ pub struct PullRequestMergeInput {
     pub repository: Option<str> = .None
     pub expected_head_sha: str
     pub method: Option<PullRequestMergeInputMethod> = .None
+    pub settle_thread: Option<bool> = .None
     /// Merge when required checks pass. GitLab: a push cancels.
     pub auto: Option<bool> = .None
-    /// Merge this PR and every open stack layer below it at once.
+    /// Include all open layers below this PR.
     pub stack: Option<bool> = .None
 }
 
@@ -1710,6 +1711,7 @@ impl std.Json for PullRequestMergeInput {
         t3.wire.field_opt(mut out, mut at, mut first, "repository", x.repository)
         t3.wire.field(mut out, mut at, mut first, "expectedHeadSha", x.expected_head_sha)
         t3.wire.field_opt(mut out, mut at, mut first, "method", x.method)
+        t3.wire.field_opt(mut out, mut at, mut first, "settleThread", x.settle_thread)
         t3.wire.field_opt(mut out, mut at, mut first, "auto", x.auto)
         t3.wire.field_opt(mut out, mut at, mut first, "stack", x.stack)
         std.json.put(mut out, mut at, "}")
@@ -1726,6 +1728,7 @@ impl std.Json for PullRequestMergeInput {
         let f_repository: Option<str> = .None
         let f_expected_head_sha: Option<str> = .None
         let f_method: Option<PullRequestMergeInputMethod> = .None
+        let f_settle_thread: Option<bool> = .None
         let f_auto: Option<bool> = .None
         let f_stack: Option<bool> = .None
         p.enter_object()?
@@ -1735,13 +1738,14 @@ impl std.Json for PullRequestMergeInput {
             else if std.json.key_eq(k, "repository") { f_repository = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "expectedHeadSha") { f_expected_head_sha = .Some(p.decode<str>()?) }
             else if std.json.key_eq(k, "method") { f_method = p.decode<Option<PullRequestMergeInputMethod>>()? }
+            else if std.json.key_eq(k, "settleThread") { f_settle_thread = p.decode<Option<bool>>()? }
             else if std.json.key_eq(k, "auto") { f_auto = p.decode<Option<bool>>()? }
             else if std.json.key_eq(k, "stack") { f_stack = p.decode<Option<bool>>()? }
             else { p.skip_value()? }
         }
         let .Some(v_expected_head_sha) = move f_expected_head_sha else { fail t3.wire.missing("expectedHeadSha") }
         at = end
-        PullRequestMergeInput { environment_id: move f_environment_id, number: move f_number, repository: move f_repository, expected_head_sha: move v_expected_head_sha, method: move f_method, auto: move f_auto, stack: move f_stack }
+        PullRequestMergeInput { environment_id: move f_environment_id, number: move f_number, repository: move f_repository, expected_head_sha: move v_expected_head_sha, method: move f_method, settle_thread: move f_settle_thread, auto: move f_auto, stack: move f_stack }
     }
     fn absent() -> PullRequestMergeInput fails { std.json.Bad } { fail t3.wire.missing("PullRequestMergeInput") }
 }
@@ -5352,6 +5356,7 @@ pub struct ThreadLaunchInput {
     pub workspace_strategy: Option<ThreadLaunchInputWorkspaceStrategy> = .None
     /// First prompt. Omit it and `attachments` for idle.
     pub message: Option<str> = .None
+    /// Fresh t3_attachment_prepare_upload ids, not sent ones.
     pub attachments: Option<Vec<ThreadLaunchInputAttachmentsItem>> = .None
     /// As in `t3_thread_send`. Needs `message`.
     pub output_schema: Option<std.json.Value> = .None
@@ -5445,6 +5450,7 @@ pub struct ThreadLaunchOutput {
     pub model_selection: ModelSelection
     pub run_id: Option<str> = .None
     pub status: Option<RunStatus> = .None
+    pub next: Option<str> = .None
     /// Members that this version does not know.
     pub extra: Vec<(str, std.json.Value)> = Vec.new()
 }
@@ -5459,6 +5465,7 @@ impl std.Json for ThreadLaunchOutput {
         t3.wire.field(mut out, mut at, mut first, "modelSelection", x.model_selection)
         t3.wire.field(mut out, mut at, mut first, "runId", x.run_id)
         t3.wire.field(mut out, mut at, mut first, "status", x.status)
+        t3.wire.field(mut out, mut at, mut first, "next", x.next)
         t3.wire.extra(mut out, mut at, mut first, x.extra)
         std.json.put(mut out, mut at, "}")
     }
@@ -5475,6 +5482,7 @@ impl std.Json for ThreadLaunchOutput {
         let f_model_selection: Option<ModelSelection> = .None
         let f_run_id: Option<str> = .None
         let f_status: Option<RunStatus> = .None
+        let f_next: Option<str> = .None
         let extra: Vec<(str, std.json.Value)> = Vec.new()
         p.enter_object()?
         while p.next_field_key()? is .Some(k) {
@@ -5484,6 +5492,7 @@ impl std.Json for ThreadLaunchOutput {
             else if std.json.key_eq(k, "modelSelection") { f_model_selection = .Some(p.decode<ModelSelection>()?) }
             else if std.json.key_eq(k, "runId") { f_run_id = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "status") { f_status = p.decode<Option<RunStatus>>()? }
+            else if std.json.key_eq(k, "next") { f_next = p.decode<Option<str>>()? }
             else {
                 let name = std.json.key_str(k)?
                 extra.push((name, p.decode<std.json.Value>()?))
@@ -5493,7 +5502,7 @@ impl std.Json for ThreadLaunchOutput {
         let .Some(v_project_id) = move f_project_id else { fail t3.wire.missing("projectId") }
         let .Some(v_model_selection) = move f_model_selection else { fail t3.wire.missing("modelSelection") }
         at = end
-        ThreadLaunchOutput { thread_id: move v_thread_id, link: move f_link, project_id: move v_project_id, model_selection: move v_model_selection, run_id: move f_run_id, status: move f_status, extra: move extra }
+        ThreadLaunchOutput { thread_id: move v_thread_id, link: move f_link, project_id: move v_project_id, model_selection: move v_model_selection, run_id: move f_run_id, status: move f_status, next: move f_next, extra: move extra }
     }
     fn absent() -> ThreadLaunchOutput fails { std.json.Bad } { fail t3.wire.missing("ThreadLaunchOutput") }
 }
@@ -5509,6 +5518,8 @@ pub struct ThreadListInput {
     pub settled: Option<bool> = .None
     pub snoozed: Option<bool> = .None
     pub include_subagents: Option<bool> = .None
+    /// Skip local subagent threads while keeping tasks delegated from linked environments.
+    pub exclude_local_subagents: Option<bool> = .None
     pub archived: Option<bool> = .None
     pub cursor: Option<i64> = .None
     pub limit: Option<i64> = .None
@@ -5527,6 +5538,7 @@ impl std.Json for ThreadListInput {
         t3.wire.field_opt(mut out, mut at, mut first, "settled", x.settled)
         t3.wire.field_opt(mut out, mut at, mut first, "snoozed", x.snoozed)
         t3.wire.field_opt(mut out, mut at, mut first, "includeSubagents", x.include_subagents)
+        t3.wire.field_opt(mut out, mut at, mut first, "excludeLocalSubagents", x.exclude_local_subagents)
         t3.wire.field_opt(mut out, mut at, mut first, "archived", x.archived)
         t3.wire.field_opt(mut out, mut at, mut first, "cursor", x.cursor)
         t3.wire.field_opt(mut out, mut at, mut first, "limit", x.limit)
@@ -5548,6 +5560,7 @@ impl std.Json for ThreadListInput {
         let f_settled: Option<bool> = .None
         let f_snoozed: Option<bool> = .None
         let f_include_subagents: Option<bool> = .None
+        let f_exclude_local_subagents: Option<bool> = .None
         let f_archived: Option<bool> = .None
         let f_cursor: Option<i64> = .None
         let f_limit: Option<i64> = .None
@@ -5562,13 +5575,14 @@ impl std.Json for ThreadListInput {
             else if std.json.key_eq(k, "settled") { f_settled = p.decode<Option<bool>>()? }
             else if std.json.key_eq(k, "snoozed") { f_snoozed = p.decode<Option<bool>>()? }
             else if std.json.key_eq(k, "includeSubagents") { f_include_subagents = p.decode<Option<bool>>()? }
+            else if std.json.key_eq(k, "excludeLocalSubagents") { f_exclude_local_subagents = p.decode<Option<bool>>()? }
             else if std.json.key_eq(k, "archived") { f_archived = p.decode<Option<bool>>()? }
             else if std.json.key_eq(k, "cursor") { f_cursor = p.decode<Option<i64>>()? }
             else if std.json.key_eq(k, "limit") { f_limit = p.decode<Option<i64>>()? }
             else { p.skip_value()? }
         }
         at = end
-        ThreadListInput { environment_id: move f_environment_id, project_id: move f_project_id, all_projects: move f_all_projects, client_request_id: move f_client_request_id, statuses: move f_statuses, title_contains: move f_title_contains, settled: move f_settled, snoozed: move f_snoozed, include_subagents: move f_include_subagents, archived: move f_archived, cursor: move f_cursor, limit: move f_limit }
+        ThreadListInput { environment_id: move f_environment_id, project_id: move f_project_id, all_projects: move f_all_projects, client_request_id: move f_client_request_id, statuses: move f_statuses, title_contains: move f_title_contains, settled: move f_settled, snoozed: move f_snoozed, include_subagents: move f_include_subagents, exclude_local_subagents: move f_exclude_local_subagents, archived: move f_archived, cursor: move f_cursor, limit: move f_limit }
     }
     fn absent() -> ThreadListInput fails { std.json.Bad } { fail t3.wire.missing("ThreadListInput") }
 }
@@ -8816,6 +8830,7 @@ impl std.Json for PullRequestReadOutputChecks {
 pub struct PullRequestReadOutputCheckRunsItem {
     pub name: str
     pub status: PullRequestReadOutputCheckRunsItemStatus
+    pub attempt_id: Option<str> = .None
     pub description: Option<str> = .None
     pub url: Option<str> = .None
     pub required: Option<bool> = .None
@@ -8830,6 +8845,7 @@ impl std.Json for PullRequestReadOutputCheckRunsItem {
         std.json.put(mut out, mut at, "{")
         t3.wire.field(mut out, mut at, mut first, "name", x.name)
         t3.wire.field(mut out, mut at, mut first, "status", x.status)
+        t3.wire.field(mut out, mut at, mut first, "attemptId", x.attempt_id)
         t3.wire.field(mut out, mut at, mut first, "description", x.description)
         t3.wire.field(mut out, mut at, mut first, "url", x.url)
         t3.wire.field(mut out, mut at, mut first, "required", x.required)
@@ -8846,6 +8862,7 @@ impl std.Json for PullRequestReadOutputCheckRunsItem {
         let p = std.json.Pull.new(raw)
         let f_name: Option<str> = .None
         let f_status: Option<PullRequestReadOutputCheckRunsItemStatus> = .None
+        let f_attempt_id: Option<str> = .None
         let f_description: Option<str> = .None
         let f_url: Option<str> = .None
         let f_required: Option<bool> = .None
@@ -8855,6 +8872,7 @@ impl std.Json for PullRequestReadOutputCheckRunsItem {
         while p.next_field_key()? is .Some(k) {
             if std.json.key_eq(k, "name") { f_name = .Some(p.decode<str>()?) }
             else if std.json.key_eq(k, "status") { f_status = .Some(p.decode<PullRequestReadOutputCheckRunsItemStatus>()?) }
+            else if std.json.key_eq(k, "attemptId") { f_attempt_id = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "description") { f_description = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "url") { f_url = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "required") { f_required = p.decode<Option<bool>>()? }
@@ -8867,7 +8885,7 @@ impl std.Json for PullRequestReadOutputCheckRunsItem {
         let .Some(v_name) = move f_name else { fail t3.wire.missing("name") }
         let .Some(v_status) = move f_status else { fail t3.wire.missing("status") }
         at = end
-        PullRequestReadOutputCheckRunsItem { name: move v_name, status: move v_status, description: move f_description, url: move f_url, required: move f_required, placeholder: move f_placeholder, extra: move extra }
+        PullRequestReadOutputCheckRunsItem { name: move v_name, status: move v_status, attempt_id: move f_attempt_id, description: move f_description, url: move f_url, required: move f_required, placeholder: move f_placeholder, extra: move extra }
     }
     fn absent() -> PullRequestReadOutputCheckRunsItem fails { std.json.Bad } { fail t3.wire.missing("PullRequestReadOutputCheckRunsItem") }
 }
@@ -8974,7 +8992,7 @@ impl std.Json for PullRequestReadOutputConversation {
 @derive(std.Eq)
 pub struct PullRequestReadOutputDiff {
     pub patch: Option<str> = .None
-    /// git diff --numstat
+    /// Additions, deletions, path and change details. - for binary, ? for unknown counts.
     pub files: Option<str> = .None
     /// Holds the patch when it is too large to return.
     pub patch_file: Option<str> = .None
@@ -12470,6 +12488,7 @@ pub struct ThreadReadOutputThread {
     pub status: Option<ThreadStatus> = .None
     pub latest_run_id: Option<str> = .None
     pub last_error_class: Option<ThreadReadOutputThreadLastErrorClass> = .None
+    pub last_error_code: Option<str> = .None
     pub usage_limit_reset_at: Option<str> = .None
     pub active_run_id: Option<str> = .None
     pub provider_instance_id: Option<str> = .None
@@ -12523,6 +12542,7 @@ impl std.Json for ThreadReadOutputThread {
         t3.wire.field(mut out, mut at, mut first, "status", x.status)
         t3.wire.field(mut out, mut at, mut first, "latestRunId", x.latest_run_id)
         t3.wire.field(mut out, mut at, mut first, "lastErrorClass", x.last_error_class)
+        t3.wire.field(mut out, mut at, mut first, "lastErrorCode", x.last_error_code)
         t3.wire.field(mut out, mut at, mut first, "usageLimitResetAt", x.usage_limit_reset_at)
         t3.wire.field(mut out, mut at, mut first, "activeRunId", x.active_run_id)
         t3.wire.field(mut out, mut at, mut first, "providerInstanceId", x.provider_instance_id)
@@ -12576,6 +12596,7 @@ impl std.Json for ThreadReadOutputThread {
         let f_status: Option<ThreadStatus> = .None
         let f_latest_run_id: Option<str> = .None
         let f_last_error_class: Option<ThreadReadOutputThreadLastErrorClass> = .None
+        let f_last_error_code: Option<str> = .None
         let f_usage_limit_reset_at: Option<str> = .None
         let f_active_run_id: Option<str> = .None
         let f_provider_instance_id: Option<str> = .None
@@ -12622,6 +12643,7 @@ impl std.Json for ThreadReadOutputThread {
             else if std.json.key_eq(k, "status") { f_status = p.decode<Option<ThreadStatus>>()? }
             else if std.json.key_eq(k, "latestRunId") { f_latest_run_id = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "lastErrorClass") { f_last_error_class = p.decode<Option<ThreadReadOutputThreadLastErrorClass>>()? }
+            else if std.json.key_eq(k, "lastErrorCode") { f_last_error_code = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "usageLimitResetAt") { f_usage_limit_reset_at = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "activeRunId") { f_active_run_id = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "providerInstanceId") { f_provider_instance_id = p.decode<Option<str>>()? }
@@ -12664,7 +12686,7 @@ impl std.Json for ThreadReadOutputThread {
         let .Some(v_thread_id) = move f_thread_id else { fail t3.wire.missing("threadId") }
         let .Some(v_title) = move f_title else { fail t3.wire.missing("title") }
         at = end
-        ThreadReadOutputThread { thread_id: move v_thread_id, project_id: move f_project_id, title: move v_title, link: move f_link, created_by: move f_created_by, creation_source: move f_creation_source, status: move f_status, latest_run_id: move f_latest_run_id, last_error_class: move f_last_error_class, usage_limit_reset_at: move f_usage_limit_reset_at, active_run_id: move f_active_run_id, provider_instance_id: move f_provider_instance_id, model: move f_model, runtime_mode: move f_runtime_mode, interaction_mode: move f_interaction_mode, linked_pull_request: move f_linked_pull_request, pull_requests: move f_pull_requests, pull_request_count: move f_pull_request_count, open_pull_request_count: move f_open_pull_request_count, title_regeneration: move f_title_regeneration, last_title_regeneration: move f_last_title_regeneration, branch: move f_branch, worktree_path: move f_worktree_path, parent_thread_id: move f_parent_thread_id, relationship_to_parent: move f_relationship_to_parent, read_only: move f_read_only, moved_to: move f_moved_to, delegated_from: move f_delegated_from, run_count: move f_run_count, item_count: move f_item_count, pending_request_count: move f_pending_request_count, pending_question_request_ids: move f_pending_question_request_ids, archived: move f_archived, settled: move f_settled, settled_at: move f_settled_at, snoozed: move f_snoozed, snoozed_until: move f_snoozed_until, pinned: move f_pinned, group: move f_group, blocked_on_thread_wait: move f_blocked_on_thread_wait, pending_background_tasks: move f_pending_background_tasks, created_at: move f_created_at, updated_at: move f_updated_at, extra: move extra }
+        ThreadReadOutputThread { thread_id: move v_thread_id, project_id: move f_project_id, title: move v_title, link: move f_link, created_by: move f_created_by, creation_source: move f_creation_source, status: move f_status, latest_run_id: move f_latest_run_id, last_error_class: move f_last_error_class, last_error_code: move f_last_error_code, usage_limit_reset_at: move f_usage_limit_reset_at, active_run_id: move f_active_run_id, provider_instance_id: move f_provider_instance_id, model: move f_model, runtime_mode: move f_runtime_mode, interaction_mode: move f_interaction_mode, linked_pull_request: move f_linked_pull_request, pull_requests: move f_pull_requests, pull_request_count: move f_pull_request_count, open_pull_request_count: move f_open_pull_request_count, title_regeneration: move f_title_regeneration, last_title_regeneration: move f_last_title_regeneration, branch: move f_branch, worktree_path: move f_worktree_path, parent_thread_id: move f_parent_thread_id, relationship_to_parent: move f_relationship_to_parent, read_only: move f_read_only, moved_to: move f_moved_to, delegated_from: move f_delegated_from, run_count: move f_run_count, item_count: move f_item_count, pending_request_count: move f_pending_request_count, pending_question_request_ids: move f_pending_question_request_ids, archived: move f_archived, settled: move f_settled, settled_at: move f_settled_at, snoozed: move f_snoozed, snoozed_until: move f_snoozed_until, pinned: move f_pinned, group: move f_group, blocked_on_thread_wait: move f_blocked_on_thread_wait, pending_background_tasks: move f_pending_background_tasks, created_at: move f_created_at, updated_at: move f_updated_at, extra: move extra }
     }
     fn absent() -> ThreadReadOutputThread fails { std.json.Bad } { fail t3.wire.missing("ThreadReadOutputThread") }
 }
@@ -16753,6 +16775,7 @@ pub struct ThreadListOutputThreadsItemPendingBackgroundTasksItem {
     pub kind: ThreadListOutputThreadsItemPendingBackgroundTasksItemKind
     pub description: Option<str> = .None
     pub awaited: Option<bool> = .None
+    pub needs_user_action: Option<bool> = .None
     pub child_thread_id: Option<str> = .None
     /// Members that this version does not know.
     pub extra: Vec<(str, std.json.Value)> = Vec.new()
@@ -16767,6 +16790,7 @@ impl std.Json for ThreadListOutputThreadsItemPendingBackgroundTasksItem {
         t3.wire.field(mut out, mut at, mut first, "kind", x.kind)
         t3.wire.field(mut out, mut at, mut first, "description", x.description)
         t3.wire.field(mut out, mut at, mut first, "awaited", x.awaited)
+        t3.wire.field(mut out, mut at, mut first, "needsUserAction", x.needs_user_action)
         t3.wire.field(mut out, mut at, mut first, "childThreadId", x.child_thread_id)
         t3.wire.extra(mut out, mut at, mut first, x.extra)
         std.json.put(mut out, mut at, "}")
@@ -16783,6 +16807,7 @@ impl std.Json for ThreadListOutputThreadsItemPendingBackgroundTasksItem {
         let f_kind: Option<ThreadListOutputThreadsItemPendingBackgroundTasksItemKind> = .None
         let f_description: Option<str> = .None
         let f_awaited: Option<bool> = .None
+        let f_needs_user_action: Option<bool> = .None
         let f_child_thread_id: Option<str> = .None
         let extra: Vec<(str, std.json.Value)> = Vec.new()
         p.enter_object()?
@@ -16792,6 +16817,7 @@ impl std.Json for ThreadListOutputThreadsItemPendingBackgroundTasksItem {
             else if std.json.key_eq(k, "kind") { f_kind = .Some(p.decode<ThreadListOutputThreadsItemPendingBackgroundTasksItemKind>()?) }
             else if std.json.key_eq(k, "description") { f_description = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "awaited") { f_awaited = p.decode<Option<bool>>()? }
+            else if std.json.key_eq(k, "needsUserAction") { f_needs_user_action = p.decode<Option<bool>>()? }
             else if std.json.key_eq(k, "childThreadId") { f_child_thread_id = p.decode<Option<str>>()? }
             else {
                 let name = std.json.key_str(k)?
@@ -16801,7 +16827,7 @@ impl std.Json for ThreadListOutputThreadsItemPendingBackgroundTasksItem {
         let .Some(v_task_id) = move f_task_id else { fail t3.wire.missing("taskId") }
         let .Some(v_kind) = move f_kind else { fail t3.wire.missing("kind") }
         at = end
-        ThreadListOutputThreadsItemPendingBackgroundTasksItem { task_id: move v_task_id, run_id: move f_run_id, kind: move v_kind, description: move f_description, awaited: move f_awaited, child_thread_id: move f_child_thread_id, extra: move extra }
+        ThreadListOutputThreadsItemPendingBackgroundTasksItem { task_id: move v_task_id, run_id: move f_run_id, kind: move v_kind, description: move f_description, awaited: move f_awaited, needs_user_action: move f_needs_user_action, child_thread_id: move f_child_thread_id, extra: move extra }
     }
     fn absent() -> ThreadListOutputThreadsItemPendingBackgroundTasksItem fails { std.json.Bad } { fail t3.wire.missing("ThreadListOutputThreadsItemPendingBackgroundTasksItem") }
 }

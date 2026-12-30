@@ -8,7 +8,7 @@ pub fn main() -> u8 needs { std.sys.Host } {
         std.sys.Stdio.eprintln("usage: ask URL PAIRING-CODE PROJECT-ID MESSAGE")
         return 2
     }
-    provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()) } {
+    provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()), tls.Unaudited } {
         try {
             // A code works once. Keep what it gives, for example with `t3.credentials.update`.
             let me = t3.pair(args[0], args[1], access: t3.Access.Auto)?

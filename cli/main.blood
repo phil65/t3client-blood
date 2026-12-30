@@ -180,6 +180,6 @@ priv layer Roots(file: str): std.sys.TlsRoots needs { std.sys.TlsRoots, std.sys.
 pub fn main() -> u8 needs { std.sys.Host } {
     let file = std.sys.Env.var("SSL_CERT_FILE") ?? ""
     provide { Roots(file) } {
-        provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()), t3.Sockets.Live } { run() }
+        provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()), t3.Sockets.Live, tls.Unaudited } { run() }
     }
 }

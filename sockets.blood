@@ -19,7 +19,7 @@ priv struct Slot { id: u64, conn: http.WsConn }
 
 /// WebSockets over the network. T3 Code usually runs on this machine or in a private network, so this allows both
 /// `ws` and private addresses.
-pub layer Sockets.Live: Sockets needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, http.HostLookup } {
+pub layer Sockets.Live: Sockets needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, http.HostLookup, tls.Tls } {
     let slots: std.sync.Mutex<Slots> = std.sync.Mutex.new(Slots { next: 1, held: Vec.new_linear() })
     defer abort_all(move slots)
 
@@ -69,13 +69,13 @@ priv fn keep(slots: std.sync.Mutex<Slots>, id: u64, move conn: http.WsConn) -> u
     }
 }
 
-priv fn abort_all(move slots: std.sync.Mutex<Slots>) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } {
+priv fn abort_all(move slots: std.sync.Mutex<Slots>) needs { std.sys.Net, std.sys.Poll, std.sys.Clock, tls.Tls } {
     let Slots { held, .. } = std.sync.Mutex.into_inner(move slots)
     (move held).drain_with { move s => let Slot { conn, .. } = move s; conn.abort() }
 }
 
 priv fn next_text(mut conn: http.WsConn, deadline: u64) -> Option<str>
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { Error } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, tls.Tls } fails { Error } {
     loop {
         let got: Result<Option<http.WsEvent>, http.WsConnError> = try conn.next_event(deadline)
         match move got {

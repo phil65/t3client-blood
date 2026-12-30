@@ -275,7 +275,7 @@ test "another environment gets no token" {
 
 @timeout(ms: 30_000)
 test "a socket that cannot connect does not tell its ticket" {
-    provide { std.sys.Host, http.DnsLookup, t3.Sockets.Live } {
+    provide { std.sys.Host, http.DnsLookup, t3.Sockets.Live, tls.Disabled } {
         // A port that nothing listens on.
         let listener = http.listen_on(0x7f00_0001, 0)?
         let port = std.sys.Net.local_port(listener) ?? 1

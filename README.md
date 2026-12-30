@@ -10,7 +10,7 @@ shell with `t3b`. A port of [pyt3client](https://github.com/phil65/t3client-rs),
 - The native WebSocket RPC, which T3 Code's own apps use, for what `/mcp` does not have: live streaming, approvals,
   links to other machines and moving threads there.
 
-An experiment, written against Blood 0.0.25, which still changes with every release.
+An experiment, written against Blood 0.0.28, which still changes with every release.
 
 > **HTTPS uses Blood's own TLS**, whose authors call it "EARLY PRE-ALPHA and UNAUDITED. Do not use in production."
 > Prefer loopback or a tunnel such as Tailscale for tokens you care about.
@@ -23,11 +23,11 @@ In your `package.blood`, with the grants that Blood wants for what the library i
 deps: [
     Dep { name: "t3", source: .Git { url: "https://github.com/phil65/t3client-blood", branch: "main" }, caps: [.Clock, .Env, .Fs, .Net, .Process, .Random, .Scheduler] }
     Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    Dep { name: "tls", source: .Blood, caps: [.Fs] }
 ]
 grants: [
-    Grant { via: ["http", "schedule"], caps: [.Clock] }
-    Grant { via: ["http", "tls"], caps: [.Fs] }
-    Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    Grant { source: .Blood, via: ["http", "schedule"], caps: [.Clock] }
+    Grant { source: .Blood, via: ["http", "tls.io"], caps: [.Fs, .Net] }
 ]
 ```
 
@@ -50,7 +50,7 @@ client.close()
 The library only asks for an `http.Client`; the program says which:
 
 ```blood
-provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()) } { … }
+provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()), tls.Unaudited } { … }
 ```
 
 [`examples/ask.blood`](examples/ask.blood) is a whole program.
