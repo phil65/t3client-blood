@@ -1,5 +1,5 @@
 {
- "source": "https://github.com/pingdotgg/t3code/blob/e642c1fa8fc2a4ee34376427185afc6b5859538d/packages/contracts/src/orchestrationV2.ts",
+ "source": "https://github.com/pingdotgg/t3code/blob/1f9a4589f41fcaa452ed8f48c5dc9e78b937d24e/packages/contracts/src/orchestrationV2.ts",
  "types": {
   "ApprovalOption": {
    "type": "object",
@@ -407,6 +407,23 @@
    ],
    "additionalProperties": true
   },
+  "MovedFrom": {
+   "type": "object",
+   "description": "The thread on another machine that moved here and goes on as this one (`OrchestrationV2MovedFrom`).",
+   "properties": {
+    "environmentId": {
+     "type": "string"
+    },
+    "threadId": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "environmentId",
+    "threadId"
+   ],
+   "additionalProperties": true
+  },
   "HandoffProjectChoice": {
    "type": "object",
    "description": "A destination project a move may land in (`ThreadHandoffProjectChoice`).",
@@ -635,6 +652,10 @@
     "handoff": {
      "$ref": "ThreadHandoff",
      "description": "Set while the thread moves to another machine, or after it moved there."
+    },
+    "movedFrom": {
+     "$ref": "MovedFrom",
+     "description": "Set if the thread has moved here from another machine."
     },
     "handoffBlocked": {
      "type": "boolean",

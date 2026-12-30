@@ -796,6 +796,51 @@ impl std.Json for ThreadHandoff {
     fn absent() -> ThreadHandoff fails { std.json.Bad } { fail t3.wire.missing("ThreadHandoff") }
 }
 
+/// The thread on another machine that moved here and goes on as this one (`OrchestrationV2MovedFrom`).
+@derive(std.Eq)
+pub struct MovedFrom {
+    pub environment_id: str
+    pub thread_id: str
+    /// Members that this version does not know.
+    pub extra: Vec<(str, std.json.Value)> = Vec.new()
+}
+
+impl std.Json for MovedFrom {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        let first = true
+        std.json.put(mut out, mut at, "{")
+        t3.wire.field(mut out, mut at, mut first, "environmentId", x.environment_id)
+        t3.wire.field(mut out, mut at, mut first, "threadId", x.thread_id)
+        t3.wire.extra(mut out, mut at, mut first, x.extra)
+        std.json.put(mut out, mut at, "}")
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> MovedFrom fails { std.json.Bad } { std.Json.from_json_at(bytes, mut at, 0)? }
+    fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> MovedFrom fails { std.json.Bad } {
+        let start = std.json.skip_ws(bytes, at)
+        let end = start
+        std.json.skip_value(bytes, mut end)?
+        let raw = bytes[start..end]
+        let p = std.json.Pull.new(raw)
+        let f_environment_id: Option<str> = .None
+        let f_thread_id: Option<str> = .None
+        let extra: Vec<(str, std.json.Value)> = Vec.new()
+        p.enter_object()?
+        while p.next_field_key()? is .Some(k) {
+            if std.json.key_eq(k, "environmentId") { f_environment_id = .Some(p.decode<str>()?) }
+            else if std.json.key_eq(k, "threadId") { f_thread_id = .Some(p.decode<str>()?) }
+            else {
+                let name = std.json.key_str(k)?
+                extra.push((name, p.decode<std.json.Value>()?))
+            }
+        }
+        let .Some(v_environment_id) = move f_environment_id else { fail t3.wire.missing("environmentId") }
+        let .Some(v_thread_id) = move f_thread_id else { fail t3.wire.missing("threadId") }
+        at = end
+        MovedFrom { environment_id: move v_environment_id, thread_id: move v_thread_id, extra: move extra }
+    }
+    fn absent() -> MovedFrom fails { std.json.Bad } { fail t3.wire.missing("MovedFrom") }
+}
+
 /// A destination project a move may land in (`ThreadHandoffProjectChoice`).
 @derive(std.Eq)
 pub struct HandoffProjectChoice {
@@ -1114,6 +1159,8 @@ pub struct ThreadShell {
     pub group: Option<ThreadGroup> = .None
     /// Set while the thread moves to another machine, or after it moved there.
     pub handoff: Option<ThreadHandoff> = .None
+    /// Set if the thread has moved here from another machine.
+    pub moved_from: Option<MovedFrom> = .None
     /// Set while some run blocks a user-started move (including a queued run held after Stop).
     pub handoff_blocked: Option<bool> = .None
     /// Members that this version does not know.
@@ -1152,6 +1199,7 @@ impl std.Json for ThreadShell {
         t3.wire.field(mut out, mut at, mut first, "deletedAt", x.deleted_at)
         t3.wire.field(mut out, mut at, mut first, "group", x.group)
         t3.wire.field(mut out, mut at, mut first, "handoff", x.handoff)
+        t3.wire.field(mut out, mut at, mut first, "movedFrom", x.moved_from)
         t3.wire.field(mut out, mut at, mut first, "handoffBlocked", x.handoff_blocked)
         t3.wire.extra(mut out, mut at, mut first, x.extra)
         std.json.put(mut out, mut at, "}")
@@ -1191,6 +1239,7 @@ impl std.Json for ThreadShell {
         let f_deleted_at: Option<str> = .None
         let f_group: Option<ThreadGroup> = .None
         let f_handoff: Option<ThreadHandoff> = .None
+        let f_moved_from: Option<MovedFrom> = .None
         let f_handoff_blocked: Option<bool> = .None
         let extra: Vec<(str, std.json.Value)> = Vec.new()
         p.enter_object()?
@@ -1223,6 +1272,7 @@ impl std.Json for ThreadShell {
             else if std.json.key_eq(k, "deletedAt") { f_deleted_at = p.decode<Option<str>>()? }
             else if std.json.key_eq(k, "group") { f_group = p.decode<Option<ThreadGroup>>()? }
             else if std.json.key_eq(k, "handoff") { f_handoff = p.decode<Option<ThreadHandoff>>()? }
+            else if std.json.key_eq(k, "movedFrom") { f_moved_from = p.decode<Option<MovedFrom>>()? }
             else if std.json.key_eq(k, "handoffBlocked") { f_handoff_blocked = p.decode<Option<bool>>()? }
             else {
                 let name = std.json.key_str(k)?
@@ -1233,7 +1283,7 @@ impl std.Json for ThreadShell {
         let .Some(v_project_id) = move f_project_id else { fail t3.wire.missing("projectId") }
         let .Some(v_title) = move f_title else { fail t3.wire.missing("title") }
         at = end
-        ThreadShell { id: move v_id, project_id: move v_project_id, title: move v_title, status: move f_status, provider_instance_id: move f_provider_instance_id, model_selection: move f_model_selection, runtime_mode: move f_runtime_mode, interaction_mode: move f_interaction_mode, branch: move f_branch, worktree_path: move f_worktree_path, active_run_id: move f_active_run_id, latest_run_id: move f_latest_run_id, activity_run_status: move f_activity_run_status, latest_run_permission_denied: move f_latest_run_permission_denied, latest_run_quiet: move f_latest_run_quiet, last_result_at: move f_last_result_at, last_error: move f_last_error, pending_runtime_request: move f_pending_runtime_request, latest_visible_message: move f_latest_visible_message, pinned_at: move f_pinned_at, archived_at: move f_archived_at, settled_at: move f_settled_at, last_visited_at: move f_last_visited_at, updated_at: move f_updated_at, created_at: move f_created_at, deleted_at: move f_deleted_at, group: move f_group, handoff: move f_handoff, handoff_blocked: move f_handoff_blocked, extra: move extra }
+        ThreadShell { id: move v_id, project_id: move v_project_id, title: move v_title, status: move f_status, provider_instance_id: move f_provider_instance_id, model_selection: move f_model_selection, runtime_mode: move f_runtime_mode, interaction_mode: move f_interaction_mode, branch: move f_branch, worktree_path: move f_worktree_path, active_run_id: move f_active_run_id, latest_run_id: move f_latest_run_id, activity_run_status: move f_activity_run_status, latest_run_permission_denied: move f_latest_run_permission_denied, latest_run_quiet: move f_latest_run_quiet, last_result_at: move f_last_result_at, last_error: move f_last_error, pending_runtime_request: move f_pending_runtime_request, latest_visible_message: move f_latest_visible_message, pinned_at: move f_pinned_at, archived_at: move f_archived_at, settled_at: move f_settled_at, last_visited_at: move f_last_visited_at, updated_at: move f_updated_at, created_at: move f_created_at, deleted_at: move f_deleted_at, group: move f_group, handoff: move f_handoff, moved_from: move f_moved_from, handoff_blocked: move f_handoff_blocked, extra: move extra }
     }
     fn absent() -> ThreadShell fails { std.json.Bad } { fail t3.wire.missing("ThreadShell") }
 }

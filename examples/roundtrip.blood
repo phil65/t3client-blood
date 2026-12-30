@@ -365,6 +365,7 @@ priv fn convert(name: str, json: str) -> str fails { std.json.Bad } {
         "native.LatestVisibleMessageSummary" => again<t3.native.LatestVisibleMessageSummary>(json)?,
         "native.ThreadGroup" => again<t3.native.ThreadGroup>(json)?,
         "native.ThreadHandoff" => again<t3.native.ThreadHandoff>(json)?,
+        "native.MovedFrom" => again<t3.native.MovedFrom>(json)?,
         "native.HandoffProjectChoice" => again<t3.native.HandoffProjectChoice>(json)?,
         "native.HandoffOption" => again<t3.native.HandoffOption>(json)?,
         "native.LinkedEnvironment" => again<t3.native.LinkedEnvironment>(json)?,

@@ -12,7 +12,7 @@ priv fn var(name: str) -> str needs { std.sys.Env, std.sys.Stdio } {
 }
 
 pub fn main() -> u8 needs { std.sys.Host } {
-    provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()), t3.Sockets.Live } {
+    provide { std.tasks.PoolTasks, http.DnsLookup, http.Client.Reactor(t3.http_config()), t3.Sockets.Live, tls.Unaudited } {
         try { live()?; 0 } catch { e => { std.sys.Stdio.eprintln("error: ${e.message()}"); 1 } }
     }
 }
