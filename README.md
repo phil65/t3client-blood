@@ -10,7 +10,7 @@ shell with `t3b`. A port of [pyt3client](https://github.com/phil65/t3client-rs),
 - The native WebSocket RPC, which T3 Code's own apps use, for what `/mcp` does not have: live streaming, approvals,
   links to other machines and moving threads there.
 
-An experiment, written against Blood 0.0.28, which still changes with every release.
+An experiment, written against Blood 0.0.30, which still changes with every release.
 
 > **HTTPS uses Blood's own TLS**, whose authors call it "EARLY PRE-ALPHA and UNAUDITED. Do not use in production."
 > Prefer loopback or a tunnel such as Tailscale for tokens you care about.
